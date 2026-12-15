@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -13,7 +14,7 @@ function Register() {
     setLoading(true);
 
     try {
-      await fetch("http://localhost:8080/api/csrf", {
+      await fetch(`${API_URL}/api/csrf`, {
         credentials: "include",
       });
 
@@ -30,7 +31,7 @@ function Register() {
       }
 
       const response = await fetch(
-        "http://localhost:8080/api/users/register",
+        `${API_URL}/api/users/register`,
         {
           method: "POST",
           credentials: "include",

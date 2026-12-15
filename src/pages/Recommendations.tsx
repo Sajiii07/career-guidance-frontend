@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { jobs } from "../data/jobs";
+import { API_URL } from "../services/api";
 
 interface CareerProfile {
   name: string;
@@ -23,10 +24,9 @@ function Recommendations() {
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:8080/api/users/me",
-          { credentials: "include" }
-        );
+        const response = await fetch(`${API_URL}/api/users/me`, {
+          credentials: "include",
+        });
 
         if (!response.ok) {
           await navigate("/login");

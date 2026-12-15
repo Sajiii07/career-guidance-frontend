@@ -7,7 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 
-const API_URL = "http://localhost:8080";
+import { API_URL } from "../services/api";
 
 function getCsrfToken(): string {
   const cookie = document.cookie

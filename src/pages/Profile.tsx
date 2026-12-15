@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../services/api";
 
 interface CareerProfile {
   name: string;
@@ -21,10 +22,9 @@ function Profile() {
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:8080/api/users/me",
-          { credentials: "include" }
-        );
+        const response = await fetch(`${API_URL}/api/users/me`, {
+          credentials: "include",
+        });
 
         if (!response.ok) {
           setMessage("Please log in first.");
@@ -87,7 +87,11 @@ function Profile() {
   };
 
   if (!email) {
-    return <section className="auth-section"><output>{message}</output></section>;
+    return (
+      <section className="auth-section">
+        <output>{message}</output>
+      </section>
+    );
   }
 
   return (
