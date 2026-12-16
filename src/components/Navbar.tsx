@@ -7,17 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import { API_URL } from "../services/api";
-
-function getCsrfToken(): string {
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("XSRF-TOKEN="));
-
-  return cookie
-    ? decodeURIComponent(cookie.substring("XSRF-TOKEN=".length))
-    : "";
-}
+import { apiFetch } from "../services/api";
 
 function Navbar() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -26,10 +16,7 @@ function Navbar() {
 
   const checkSession = async () => {
     try {
-      const response = await fetch(`${API_URL}/api/users/me`, {
-        credentials: "include",
-      });
-
+      const response = await apiFetch("/api/users/me");
       setLoggedIn(response.ok);
     } catch {
       setLoggedIn(false);
@@ -42,23 +29,21 @@ function Navbar() {
 
   const handleLogout = async () => {
     try {
-      const csrfResponse = await fetch(`${API_URL}/api/csrf`, {
-        credentials: "include",
-      });
+      const csrfResponse = await apiFetch("/api/csrf");
 
       if (!csrfResponse.ok) {
         throw new Error("Could not obtain CSRF token.");
       }
 
-      const csrfToken = getCsrfToken();
+      const csrfData = await csrfResponse.json();
+      const csrfToken = csrfData.token;
 
       if (!csrfToken) {
-        throw new Error("CSRF token not found.");
+        throw new Error("Security token not found.");
       }
 
-      const response = await fetch(`${API_URL}/logout`, {
+      const response = await apiFetch("/logout", {
         method: "POST",
-        credentials: "include",
         headers: {
           "X-XSRF-TOKEN": csrfToken,
         },

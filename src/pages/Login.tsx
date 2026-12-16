@@ -1,16 +1,7 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { API_URL } from "../services/api";
-
-function getCsrfToken(): string {
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("XSRF-TOKEN="));
-
-  return cookie
-    ? decodeURIComponent(cookie.substring("XSRF-TOKEN=".length))
-    : "";
-}
+import { apiFetch } from "../services/api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -25,23 +16,23 @@ function Login() {
     setLoading(true);
 
     try {
-      const csrfResponse = await fetch(`${API_URL}/api/csrf`, {
-        credentials: "include",
-      });
+      // Get CSRF token from backend
+      const csrfResponse = await apiFetch("/api/csrf");
 
       if (!csrfResponse.ok) {
         throw new Error("Could not obtain CSRF token.");
       }
 
-      const csrfToken = getCsrfToken();
+      const csrfData = await csrfResponse.json();
+      const csrfToken = csrfData.token;
 
       if (!csrfToken) {
-        throw new Error("CSRF token not found.");
+        throw new Error("Security token not found.");
       }
 
-      const response = await fetch(`${API_URL}/api/users/login`, {
+      // Send login request
+      const response = await apiFetch("/api/users/login", {
         method: "POST",
-        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           "X-XSRF-TOKEN": csrfToken,
@@ -60,6 +51,7 @@ function Login() {
       setMessage("Login successful!");
 
       void navigate("/dashboard");
+
     } catch (error) {
       setMessage(
         error instanceof Error
