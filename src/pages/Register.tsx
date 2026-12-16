@@ -1,6 +1,7 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { API_URL } from "../services/api";
+import { apiFetch } from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -14,38 +15,31 @@ function Register() {
     setLoading(true);
 
     try {
-      await fetch(`${API_URL}/api/csrf`, {
-        credentials: "include",
-      });
+      const csrfResponse = await apiFetch("/api/csrf");
 
-      const csrfCookie = document.cookie
-        .split("; ")
-        .find((cookie) => cookie.startsWith("XSRF-TOKEN="));
+      if (!csrfResponse.ok) {
+        throw new Error("Could not obtain security token.");
+      }
 
-      const csrfToken = csrfCookie
-        ? decodeURIComponent(csrfCookie.split("=")[1])
-        : "";
+      const csrfData = await csrfResponse.json();
+      const csrfToken = csrfData.token;
 
       if (!csrfToken) {
         throw new Error("Unable to get security token. Please refresh.");
       }
 
-      const response = await fetch(
-        `${API_URL}/api/users/register`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "X-XSRF-TOKEN": csrfToken,
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            password,
-          }),
-        }
-      );
+      const response = await apiFetch("/api/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-XSRF-TOKEN": csrfToken,
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+        }),
+      });
 
       const responseText = await response.text();
 
@@ -58,18 +52,19 @@ function Register() {
       }
 
       if (!response.ok) {
-        throw new Error(data.message || "Registration failed");
+        throw new Error(data.message || "Registration failed.");
       }
 
       setMessage("Registration successful!");
       setName("");
       setEmail("");
       setPassword("");
+
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
-          : "Something went wrong"
+          : "Something went wrong."
       );
     } finally {
       setLoading(false);
