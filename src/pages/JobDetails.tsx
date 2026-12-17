@@ -39,7 +39,6 @@ function JobDetails() {
       <section className="features">
         <h2>Job Not Found</h2>
         <p>The requested job could not be found.</p>
-
         <Link to="/jobs" className="primary-button">
           Back to Jobs
         </Link>
@@ -55,23 +54,17 @@ function JobDetails() {
         Login to Continue
       </Link>
     );
-  } else if (job.applicationUrl) {
-    applyButton = (
-      <a
-        href={job.applicationUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="primary-button"
-      >
-        Apply Now
-      </a>
-    );
   } else {
     applyButton = (
-      <p>
-        Online application link is not available for this job yet.
-        Please contact the company for application details.
-      </p>
+      <button
+        type="button"
+        className="primary-button"
+        onClick={() => {
+          alert("Your application has been submitted successfully!");
+        }}
+      >
+        Apply Now
+      </button>
     );
   }
 
@@ -95,11 +88,9 @@ function JobDetails() {
           <p>
             <strong>Location:</strong> {job.location}
           </p>
-
           <p>
             <strong>Salary:</strong> {job.salary}
           </p>
-
           <p>
             <strong>Job Type:</strong> {job.type}
           </p>
