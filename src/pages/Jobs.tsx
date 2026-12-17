@@ -1,47 +1,43 @@
 
-import { useState } from "react";
-import JobCard from "../components/JobCard";
+import { Link } from "react-router-dom";
 import { jobs } from "../data/jobs";
 
 function Jobs() {
-  const [search, setSearch] = useState("");
-
-  const filteredJobs = jobs.filter((job) => {
-    const searchText = search.toLowerCase();
-
-    return (
-      job.title.toLowerCase().includes(searchText) ||
-      job.company.toLowerCase().includes(searchText) ||
-      job.skills.some((skill) =>
-        skill.toLowerCase().includes(searchText)
-      )
-    );
-  });
-
   return (
     <section className="features">
       <div className="section-heading">
-        <span className="tagline">CAREER OPPORTUNITIES</span>
-        <h2>Explore Available Jobs</h2>
-        <p>Search jobs by title, company, or skill.</p>
+        <span className="tagline">EXPLORE OPPORTUNITIES</span>
+        <h2>Available Jobs</h2>
+        <p>Find opportunities that match your skills and interests.</p>
       </div>
 
-      <input
-        className="search-input"
-        type="search"
-        placeholder="Search Java, React, Python..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
       <div className="job-grid">
-        {filteredJobs.length > 0 ? (
-          filteredJobs.map((job) => (
-            <JobCard key={job.id} job={job} />
-          ))
-        ) : (
-          <p>No matching jobs found.</p>
-        )}
+        {jobs.map((job) => (
+          <div className="job-card" key={job.id}>
+            <span className="job-type">{job.type}</span>
+
+            <h3>{job.title}</h3>
+            <p>{job.company}</p>
+
+            <div className="job-info">
+              <p><strong>Location:</strong> {job.location}</p>
+              <p><strong>Salary:</strong> {job.salary}</p>
+            </div>
+
+            <div className="job-skills">
+              {job.skills.map((skill) => (
+                <span key={skill}>{skill}</span>
+              ))}
+            </div>
+
+            <Link
+              to={`/jobs/${job.id}`}
+              className="primary-button"
+            >
+              View Details
+            </Link>
+          </div>
+        ))}
       </div>
     </section>
   );

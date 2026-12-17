@@ -8,4 +8,5 @@ export interface Job {
   salary: string;
   skills: string[];
   description: string;
+  applicationUrl?: string;
 }
